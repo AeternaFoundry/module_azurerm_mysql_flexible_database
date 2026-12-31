@@ -58,6 +58,13 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
   }
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_databases : (
+        can(regex("^[0-9a-z][-0-9a-z]{1,61}[0-9a-z]$", v.server_name))
+      )
+    ])
+    error_message = "can contain only lowercase letters, numbers, and '-', but can't start or end with '-', and must be at least 3 characters and no more than 63 characters long"
+  }
 }
 
